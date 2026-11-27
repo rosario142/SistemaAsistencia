@@ -16,7 +16,9 @@
     "db:push": "prisma db push",
     "db:seed": "ts-node --transpile-only prisma/seed.ts",
     "test": "jest",
+    "test:cov": "jest --coverage --runInBand",
     "test:watch": "jest --watch",
+    "test:integration": "jest --config ./test/integration/jest-integration.json --runInBand",
     "test:e2e": "jest --config ./test/api-e2e/jest-e2e.json --runInBand"
   },
   "prisma": {
@@ -46,6 +48,7 @@
     "@nestjs/testing": "^11.0.0",
     "@types/express": "^5.0.0",
     "@types/jest": "^29.5.14",
+    "@types/multer": "^1.4.12",
     "@types/node": "^22.10.5",
     "@types/nodemailer": "^6.4.17",
     "@types/pdfkit": "^0.13.9",
@@ -61,10 +64,19 @@
     "moduleFileExtensions": ["js", "json", "ts"],
     "rootDir": ".",
     "roots": ["<rootDir>/src", "<rootDir>/test"],
+    "testPathIgnorePatterns": ["/node_modules/", "/dist/", "<rootDir>/test/integration/", "<rootDir>/test/api-e2e/"],
     "testRegex": ".*\\.spec\\.ts$",
     "transform": { "^.+\\.(t|j)s$": "ts-jest" },
     "testEnvironment": "node",
-    "collectCoverageFrom": ["src/**/*.ts", "!src/main.ts", "!src/**/*.module.ts"],
+    "collectCoverageFrom": [
+      "src/**/application/**/*.ts",
+      "src/**/domain/**/*.ts",
+      "src/shared/**/*.ts",
+      "src/modules/audit/audit.interceptor.ts"
+    ],
+    "coverageThreshold": {
+      "global": { "lines": 70, "statements": 70, "functions": 70, "branches": 70 }
+    },
     "coverageDirectory": "coverage"
   }
 }

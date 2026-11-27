@@ -23,6 +23,7 @@
 | GET | `/users` | `page,pageSize,q?,active?` | `Page<UserResponse>` | `ADMIN` |
 | POST | `/users` | `{ email, firstName, lastName, password, roleNames[] }` | `UserResponse` | `ADMIN` |
 | POST | `/users/:id/roles` | `{ roleNames[] }` | `UserResponse` | `ADMIN` (assign-role) |
+| PATCH | `/users/:id` | `{ active: boolean }` | `UserResponse` | `ADMIN` (RF-ID-03; un ADMIN no puede desactivarse a sí mismo) |
 | GET | `/roles` | — | `RoleResponse[]` | `ADMIN` |
 
 `UserResponse = { id, email, firstName, lastName, active, roles: string[], createdAt }`
@@ -71,6 +72,7 @@
 | POST | `/justifications` | **multipart**: `attendanceRecordId, reason, attachments[]` | `JustificationResponse` |
 | GET | `/justifications/:id` | — | `JustificationResponse` |
 | PATCH | `/justifications/:id/review` | `{ decision: 'APPROVED'\|'REJECTED', comment? }` | `JustificationResponse` — aprueba ⇒ marca `AttendanceRecord.status=JUSTIFIED` |
+| GET | `/justifications/attachments/:id` | — | archivo en línea (`Content-Disposition: inline`) — `ADMIN`, `COORDINADOR_ACADEMICO` o estudiante dueño |
 
 `JustificationResponse = { id, attendanceRecordId, studentId, reason, status, submittedAt, reviewedById?, reviewedAt?, attachments: [{id,fileName,url}] }`
 

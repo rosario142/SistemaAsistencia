@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import type { RoleName } from '@prisma/client';
+import { RoleName } from '@prisma/client';
 import type { RoleEntity } from '../../domain/entities/role.entity';
 
 export class PermissionResponse {

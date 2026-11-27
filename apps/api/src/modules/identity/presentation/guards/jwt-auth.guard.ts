@@ -4,7 +4,7 @@ import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
 import { PrismaService, UnauthorizedError } from '../../../../shared';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
-import type { TokenPayload } from '../domain/ports/token.service';
+import type { TokenPayload } from '../../domain/ports/token.service';
 import type { AuthUser } from '../types/auth-user.type';
 
 interface RequestWithAuth extends Request {

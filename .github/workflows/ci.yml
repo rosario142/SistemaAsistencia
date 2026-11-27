@@ -43,6 +43,9 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Prisma generate + validate (@sicae/api)
+        # Prisma necesita la variable aunque no haya BD en este job.
+        env:
+          DATABASE_URL: postgresql://sicae:sicae_secret@localhost:5432/sicae?schema=public
         run: |
           pnpm --filter @sicae/api prisma:generate
           pnpm --filter @sicae/api prisma:validate
@@ -53,8 +56,8 @@ jobs:
       - name: Build Web (Vite)
         run: pnpm --filter @sicae/web build
 
-      - name: Tests unitarias API (Jest)
-        run: pnpm --filter @sicae/api test
+      - name: Tests unitarias API y cobertura (Jest, RNF-05 ≥ 70%)
+        run: pnpm --filter @sicae/api test:cov
 
   # ---------------------------------------------------------------------------
   # e2e (Playwright) con servicio PostgreSQL: activar cuando el flujo e2e sea

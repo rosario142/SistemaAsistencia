@@ -26,10 +26,10 @@ qué hace el CI, cómo replicarlo en local y cómo ampliarlo (e2e con servicios)
 | pnpm | `pnpm/action-setup@v4` (lee `packageManager`) | Equivalente a `corepack enable`; debe ir antes de setup-node para que la caché de pnpm funcione |
 | Node | `actions/setup-node@v4` (node 22, `cache: pnpm`) | Runtime + caché del store de pnpm entre ejecuciones |
 | Instalar | `pnpm install --frozen-lockfile` | Instalación reproducible; falla si el lockfile está desincronizado |
-| Prisma | `pnpm --filter @sicae/api prisma:generate` + `prisma:validate` | Cliente generado y schema válido |
+| Prisma | `pnpm --filter @sicae/api prisma:generate` + `prisma:validate` | Cliente generado y schema válido (usa un `DATABASE_URL` de ejemplo: el job no necesita BD) |
 | Build API | `pnpm --filter @sicae/api build` | Compilación NestJS (typecheck incluido) |
 | Build Web | `pnpm --filter @sicae/web build` | Compilación Vite del SPA |
-| Tests | `pnpm --filter @sicae/api test` | Unitarias (Jest, sin BD) |
+| Tests | `pnpm --filter @sicae/api test:cov` | Unitarias (Jest, sin BD) + cobertura de lógica de negocio; umbral mínimo 70 % (RNF-05) |
 
 ## Ampliación prevista: e2e con PostgreSQL
 

@@ -64,6 +64,10 @@ export interface AssignRolesRequest {
   roleNames: RoleName[];
 }
 
+export interface SetUserActiveRequest {
+  active: boolean;
+}
+
 export interface ListUsersParams extends PaginationParams {
   q?: string;
   active?: boolean;
@@ -132,6 +136,42 @@ export interface ClassSession {
     name: string;
     course: { name: string };
   };
+}
+
+export interface CreateCareerRequest {
+  code: string;
+  name: string;
+  degree?: string;
+}
+
+export interface CreateTermRequest {
+  careerId: string;
+  name: string;
+  startDate: string;
+  endDate: string;
+}
+
+export interface CreateCourseRequest {
+  careerId: string;
+  code: string;
+  name: string;
+  credits: number;
+  semester: number;
+}
+
+export interface CreateSectionRequest {
+  courseId: string;
+  termId: string;
+  name: string;
+  teacherId?: string;
+  capacity: number;
+}
+
+export interface CreateScheduleRequest {
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  room?: string;
 }
 
 export interface CreateSessionRequest {
@@ -349,6 +389,16 @@ export interface RiskAssessment {
   studentId: string;
 }
 
+export interface ListRiskAssessmentsParams extends PaginationParams {
+  level?: AlertSeverity;
+  studentId?: string;
+}
+
+export interface RunRiskAssessmentsResponse {
+  evaluated: number;
+  alertsCreated: number;
+}
+
 // ---------------------------- Reportes ----------------------------
 
 export interface AttendanceBySectionParams {
@@ -401,4 +451,9 @@ export interface AuditLog {
   ipAddress: string | null;
   userAgent: string | null;
   createdAt: string;
+}
+
+export interface ListAuditParams extends PaginationParams {
+  entityType?: string;
+  userId?: string;
 }

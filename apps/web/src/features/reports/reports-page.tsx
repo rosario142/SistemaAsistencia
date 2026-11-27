@@ -4,8 +4,6 @@ import type {
   AttendanceBySectionParams,
   AttendanceBySectionReport,
   ExportFormat,
-  StudentRiskReport,
-  TeacherLoadReport,
   Section,
   Term,
 } from '@/shared/api-client/types';
@@ -16,8 +14,8 @@ import { Input } from '@/shared/ui/Input';
 import { Select } from '@/shared/ui/Select';
 import { SpinnerOverlay } from '@/shared/ui/Spinner';
 import { Table, type Column } from '@/shared/ui/Table';
-import { academicApi } from '@/shared/api-client/endpoints';
-import { reportsApi, useAttendanceBySection, useStudentRisk, useTeacherLoad, useExportAttendance } from './use-reports';
+import { academicApi, reportsApi } from '@/shared/api-client/endpoints';
+import { useAttendanceBySection, useStudentRisk, useTeacherLoad } from './use-reports';
 import { formatDate } from '@/shared/utils/format-date';
 import { formatPercentage } from '@/shared/utils/format-percentage';
 
@@ -73,7 +71,7 @@ export function ReportsPage() {
       format
     ).then(() => {
       setFeedback({ kind: 'success', text: `Reporte ${format.toUpperCase()} descargado.` });
-    }).catch((cause) => {
+    }).catch((cause: unknown) => {
       setFeedback({ kind: 'error', text: cause instanceof ApiError ? cause.message : 'Error al exportar.' });
     });
   }

@@ -15,22 +15,30 @@ import type {
   AttendanceBySectionReport,
   AttendanceRecord,
   AttendanceSummary,
+  AuditLog,
   BulkMarkRequest,
   BulkMarkResponse,
   Career,
   ClassSession,
   Course,
   CreateAttendanceRequest,
+  CreateCareerRequest,
+  CreateCourseRequest,
   CreatePolicyRequest,
+  CreateScheduleRequest,
+  CreateSectionRequest,
   CreateSessionRequest,
+  CreateTermRequest,
   CreateUserRequest,
   Enrollment,
   ExportFormat,
   ListAlertsParams,
   ListAttendanceParams,
+  ListAuditParams,
   ListEnrollmentsParams,
   ListJustificationsParams,
   ListPoliciesParams,
+  ListRiskAssessmentsParams,
   ListSessionsParams,
   ListStudentsParams,
   ListUsersParams,
@@ -40,7 +48,9 @@ import type {
   ReviewDecision,
   ReviewJustificationRequest,
   RoleResponse,
+  RunRiskAssessmentsResponse,
   Schedule,
+  SetUserActiveRequest,
   Section,
   Student,
   SubmitJustificationRequest,
@@ -90,6 +100,10 @@ export const usersApi = {
   assignRoles(userId: string, body: AssignRolesRequest): Promise<User> {
     return api.post<User>(`/users/${userId}/roles`, body);
   },
+  /** PATCH /users/:id — ADMIN (activa o desactiva el usuario). */
+  setActive(userId: string, body: SetUserActiveRequest): Promise<User> {
+    return api.patch<User>(`/users/${userId}`, body);
+  },
   /** GET /roles — ADMIN. */
   roles(): Promise<RoleResponse[]> {
     return api.get<RoleResponse[]>('/roles');
@@ -104,7 +118,7 @@ export const academicApi = {
     return api.get<Page<Career>>('/careers', { query: { page, pageSize } });
   },
   /** POST /careers */
-  createCareer(body: { code: string; name: string; degree?: string }): Promise<Career> {
+  createCareer(body: CreateCareerRequest): Promise<Career> {
     return api.post<Career>('/careers', body);
   },
   /** GET /terms */
@@ -112,20 +126,32 @@ export const academicApi = {
     return api.get<Page<Term>>('/terms', { query: { page, pageSize } });
   },
   /** POST /terms */
-  createTerm(body: { careerId: string; name: string; startDate: string; endDate: string }): Promise<Term> {
+  createTerm(body: CreateTermRequest): Promise<Term> {
     return api.post<Term>('/terms', body);
   },
   /** GET /courses */
   courses(page = 1, pageSize = 100): Promise<Page<Course>> {
     return api.get<Page<Course>>('/courses', { query: { page, pageSize } });
   },
+  /** POST /courses */
+  createCourse(body: CreateCourseRequest): Promise<Course> {
+    return api.post<Course>('/courses', body);
+  },
   /** GET /sections */
   sections(page = 1, pageSize = 100): Promise<Page<Section>> {
     return api.get<Page<Section>>('/sections', { query: { page, pageSize } });
   },
+  /** POST /sections */
+  createSection(body: CreateSectionRequest): Promise<Section> {
+    return api.post<Section>('/sections', body);
+  },
   /** GET /sections/:id/schedules */
   sectionSchedules(sectionId: string): Promise<Schedule[]> {
     return api.get<Schedule[]>(`/sections/${sectionId}/schedules`);
+  },
+  /** POST /sections/:id/schedules */
+  createSchedule(sectionId: string, body: CreateScheduleRequest): Promise<Schedule> {
+    return api.post<Schedule>(`/sections/${sectionId}/schedules`, body);
   },
 
   /** GET /sessions — listado paginado con filtros de fecha/estado. */
@@ -249,16 +275,23 @@ export const followupApi = {
     return api.patch<Alert>(`/alerts/${alertId}/resolve`);
   },
   /** GET /risk-assessments */
-  listRiskAssessments(
-    params: { page: number; pageSize: number; level?: string; studentId?: string },
-  ): Promise<Page<RiskAssessment>> {
+  listRiskAssessments(params: ListRiskAssessmentsParams): Promise<Page<RiskAssessment>> {
     return api.get<Page<RiskAssessment>>('/risk-assessments', { query: { ...params } });
   },
   /** POST /risk-assessments/run — ejecuta la evaluación de riesgo. */
-  runRiskAssessments(studentIds?: string[]): Promise<{ evaluated: number; alertsCreated: number }> {
-    return api.post<{ evaluated: number; alertsCreated: number }>('/risk-assessments/run', {
+  runRiskAssessments(studentIds?: string[]): Promise<RunRiskAssessmentsResponse> {
+    return api.post<RunRiskAssessmentsResponse>('/risk-assessments/run', {
       ...(studentIds ? { studentIds } : {}),
     });
+  },
+};
+
+// ---------------------------- Auditoría ----------------------------
+
+export const auditApi = {
+  /** GET /audit — ADMIN. */
+  list(params: ListAuditParams): Promise<Page<AuditLog>> {
+    return api.get<Page<AuditLog>>('/audit', { query: { ...params } });
   },
 };
 

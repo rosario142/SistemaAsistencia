@@ -1,12 +1,16 @@
-import { RouterProvider, createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter } from 'react-router-dom';
 import { AppLayout } from './layout/AppLayout';
 import { NotFoundPage } from './not-found-page';
 import { LoginPage } from '@/features/auth/login-page';
+import { AcademicPage } from '@/features/academic/academic-page';
+import { EnrollmentPage } from '@/features/enrollment/enrollment-page';
+import { AlertsPage } from '@/features/followup/alerts-page';
 import { DashboardResumen } from '@/features/attendance/dashboard-resumen';
 import { SessionPage } from '@/features/attendance/session-page';
 import { SessionsPage } from '@/features/attendance/sessions-page';
 import { JustificationsPage } from '@/features/justifications/justifications-page';
 import { ReportsPage } from '@/features/reports/reports-page';
+import { AuditPage } from '@/features/admin/audit-page';
 import { PoliciesPage } from '@/features/admin/policies-page';
 import { UsersPage } from '@/features/admin/users-page';
 
@@ -25,10 +29,14 @@ export const router = createBrowserRouter([
       { index: true, element: <DashboardResumen /> },
       { path: 'attendance', element: <SessionsPage /> },
       { path: 'attendance/session/:sessionId', element: <SessionPage /> },
+      { path: 'academic', element: <AcademicPage /> },
+      { path: 'enrollment', element: <EnrollmentPage /> },
+      { path: 'alerts', element: <AlertsPage /> },
       { path: 'justifications', element: <JustificationsPage /> },
       { path: 'reports', element: <ReportsPage /> },
       { path: 'admin/users', element: <UsersPage /> },
       { path: 'admin/policies', element: <PoliciesPage /> },
+      { path: 'admin/audit', element: <AuditPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

@@ -6,7 +6,6 @@ import { Button } from '@/shared/ui/Button';
 import { Card } from '@/shared/ui/Card';
 import { Input } from '@/shared/ui/Input';
 import { Pagination } from '@/shared/ui/Pagination';
-import { Select } from '@/shared/ui/Select';
 import { SpinnerOverlay } from '@/shared/ui/Spinner';
 import { Table, type Column } from '@/shared/ui/Table';
 import { useAuth } from '@/features/auth/use-auth';

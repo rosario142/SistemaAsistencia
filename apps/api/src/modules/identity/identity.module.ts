@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { JwtModule } from '@nestjs/jwt';
+import { JwtModule, type JwtModuleOptions } from '@nestjs/jwt';
 import { PASSWORD_HASHER } from './domain/ports/password-hasher';
 import { MAILER } from './domain/ports/mailer';
 import { TOKEN_SERVICE } from './domain/ports/token.service';
@@ -11,6 +11,7 @@ import { CreateUserUseCase } from './application/create-user.use-case';
 import { ForgotPasswordUseCase } from './application/forgot-password.use-case';
 import { LoginUseCase } from './application/login.use-case';
 import { ResetPasswordUseCase } from './application/reset-password.use-case';
+import { SetUserActiveUseCase } from './application/set-user-active.use-case';
 import { Argon2PasswordHasher } from './infrastructure/argon2-password-hasher';
 import { ConsoleMailerService } from './infrastructure/console-mailer.service';
 import { JwtTokenService } from './infrastructure/jwt-token.service';
@@ -20,6 +21,8 @@ import { RolesController } from './presentation/roles.controller';
 import { UsersController } from './presentation/users.controller';
 import { JwtAuthGuard } from './presentation/guards/jwt-auth.guard';
 import { RolesGuard } from './presentation/guards/roles.guard';
+
+type JwtExpiresIn = NonNullable<NonNullable<JwtModuleOptions['signOptions']>['expiresIn']>;
 
 /**
  * Módulo de identidad y acceso (IAM).
@@ -33,7 +36,9 @@ import { RolesGuard } from './presentation/guards/roles.guard';
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         secret: config.get<string>('app.jwtSecret') ?? 'dev-secret-cambiar',
-        signOptions: { expiresIn: config.get<string>('app.jwtExpiresIn') ?? '8h' },
+        signOptions: {
+          expiresIn: (config.get<string>('app.jwtExpiresIn') ?? '8h') as JwtExpiresIn,
+        },
       }),
     }),
   ],
@@ -48,10 +53,11 @@ import { RolesGuard } from './presentation/guards/roles.guard';
     ResetPasswordUseCase,
     AssignRoleUseCase,
     CreateUserUseCase,
+    SetUserActiveUseCase,
     AuthService,
     JwtAuthGuard,
     RolesGuard,
   ],
-  exports: [JwtAuthGuard, RolesGuard, AuthService],
+  exports: [JwtAuthGuard, RolesGuard, AuthService, MAILER],
 })
 export class IdentityModule {}

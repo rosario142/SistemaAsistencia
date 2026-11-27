@@ -29,6 +29,8 @@ export interface UserRepository {
   create(data: CreateUserInput): Promise<UserEntity>;
   /** Reemplaza el conjunto completo de roles del usuario. */
   updateRoles(id: string, roleNames: RoleName[]): Promise<UserEntity>;
+  /** Activa o desactiva el usuario (RF-ID-03); no altera sus roles. */
+  setActive(id: string, active: boolean): Promise<UserEntity>;
   list(filter: ListUsersFilter): Promise<Page<UserEntity>>;
   findRolesByNames(roleNames: RoleName[]): Promise<RoleEntity[]>;
   listRoles(): Promise<RoleEntity[]>;

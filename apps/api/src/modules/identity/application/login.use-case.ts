@@ -29,16 +29,14 @@ export class LoginUseCase {
     const normalizedEmail = email.trim().toLowerCase();
     const user = await this.users.findByEmail(normalizedEmail);
 
-    // Mismo mensaje para usuario inexistente o contraseña incorrecta: no revelar cuál falló.
+    // Mismo mensaje para usuario inexistente, inactivo o contraseña incorrecta:
+    // no revelar cuál de los tres falló (CA-01 / RNF-02). La cuenta inactiva se
+    // descarta antes de verificar el hash para no dar pistas por tiempo.
     const invalidCredentials = new UnauthorizedError('Credenciales inválidas');
-    if (!user) throw invalidCredentials;
+    if (!user?.active) throw invalidCredentials;
 
     const passwordMatches = await this.hasher.verify(user.passwordHash, password);
     if (!passwordMatches) throw invalidCredentials;
-
-    if (!user.active) {
-      throw new UnauthorizedError('La cuenta está desactivada; contacta al administrador');
-    }
 
     const accessToken = await this.tokens.sign({
       sub: user.id,

@@ -101,6 +101,15 @@ export class PrismaUserRepository implements UserRepository {
     return toUserEntity(user);
   }
 
+  async setActive(id: string, active: boolean): Promise<UserEntity> {
+    const user = await this.prisma.user.update({
+      where: { id },
+      data: { active },
+      include: USER_INCLUDE,
+    });
+    return toUserEntity(user);
+  }
+
   async list(filter: ListUsersFilter): Promise<Page<UserEntity>> {
     const q = filter.q?.trim();
     const where: Prisma.UserWhereInput = {

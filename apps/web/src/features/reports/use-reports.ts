@@ -1,4 +1,4 @@
-import { useMutation, useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { useMutation, useQuery, type UseMutationResult, type UseQueryResult } from '@tanstack/react-query';
 import { ApiError } from '@/shared/api-client/client';
 import { reportsApi } from '@/shared/api-client/endpoints';
 import type {

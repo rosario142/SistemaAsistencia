@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsInt, IsMatches, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsInt, Matches, IsOptional, IsString, Max, Min } from 'class-validator';
 
 /** Formato de hora aceptado por la API para columnas TIME: `HH:mm`. */
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;

@@ -38,3 +38,14 @@ export function useAssignRoles(): UseMutationResult<
     mutationFn: ({ userId, body }) => usersApi.assignRoles(userId, body),
   });
 }
+
+/** PATCH /users/:id — activa o desactiva un usuario. */
+export function useSetUserActive(): UseMutationResult<
+  User,
+  ApiError,
+  { userId: string; active: boolean }
+> {
+  return useMutation<User, ApiError, { userId: string; active: boolean }>({
+    mutationFn: ({ userId, active }) => usersApi.setActive(userId, { active }),
+  });
+}

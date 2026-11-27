@@ -16,6 +16,11 @@
 
 **Roles del sistema**: `ADMIN`, `COORDINADOR_ACADEMICO`, `DOCENTE`, `ESTUDIANTE`.
 
+### Pantallas del SPA
+
+- **General**: inicio, asistencia (sesiones y marcado), alertas/seguimiento, justificaciones y reportes.
+- **Administración** (visible para `ADMIN`): gestión académica (carreras, períodos, cursos, secciones y horarios), matrícula (estudiantes e inscripciones), usuarios, políticas de asistencia y auditoría.
+
 ## Estructura del repositorio
 
 ```text
@@ -98,7 +103,10 @@ Los scripts se ejecutan desde la raíz con `pnpm --filter <paquete> <script>` (o
 | `pnpm --filter @sicae/api db:seed` | API | Carga datos iniciales |
 | `pnpm --filter @sicae/api db:studio` | API | Abre Prisma Studio (inspección de datos) |
 | `pnpm --filter @sicae/api test` | API | Tests unitarios (Jest) |
-| `pnpm -C e2e test` | E2E | Tests end-to-end (Playwright) |
+| `pnpm --filter @sicae/api test:integration` | API | Pruebas de integración con PostgreSQL |
+| `pnpm --filter @sicae/api test:e2e` | API | Pruebas end-to-end de la API (Supertest) |
+| `pnpm --filter @sicae/api test:cov` | API | Unitarias + cobertura (mín. 70 %, RNF-05) |
+| `pnpm -C e2e test` | Web | Tests end-to-end del SPA (Playwright) |
 
 ## Cómo correr los tests
 
@@ -106,10 +114,17 @@ Los scripts se ejecutan desde la raíz con `pnpm --filter <paquete> <script>` (o
 # Unitarias (API, sin base de datos)
 pnpm --filter @sicae/api test
 
+# Unitarias + cobertura de lógica de negocio (application/domain/shared), umbral 70 %
+pnpm --filter @sicae/api test:cov
+
 # Integración (requiere PostgreSQL activo y DATABASE_URL apuntando a la BD de test)
 pnpm --filter @sicae/api test:integration
 
-# End-to-end (Playwright: levanta API + Web y ensaya flujos completos)
+# End-to-end de la API (requiere BD migrada y sembrada)
+pnpm --filter @sicae/api test:e2e
+
+# End-to-end del SPA (Playwright: levanta API + Web y ensaya flujos completos)
+pnpm --filter @sicae/e2e exec playwright install chromium   # una sola vez
 pnpm -C e2e test          # solo headless
 pnpm -C e2e test:ui       # modo interactivo
 ```

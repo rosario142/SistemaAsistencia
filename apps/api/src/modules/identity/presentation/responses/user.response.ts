@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import type { RoleName } from '@prisma/client';
+import { RoleName } from '@prisma/client';
 import type { UserEntity } from '../../domain/entities/user.entity';
 
 /** Respuesta segura de usuario: nunca incluye `passwordHash`. */

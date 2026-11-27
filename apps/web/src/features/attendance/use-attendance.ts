@@ -12,7 +12,6 @@ import type {
   BulkMarkRequest,
   BulkMarkResponse,
   ClassSession,
-  ClassSessionStatus,
   Enrollment,
   ListAttendanceParams,
   ListSessionsParams,

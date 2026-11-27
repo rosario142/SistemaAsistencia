@@ -5,7 +5,8 @@ import { PASSWORD_HASHER, type PasswordHasher } from '../domain/ports/password-h
 
 /**
  * Restablece la contraseña de un usuario a partir de un token válido
- * (hash correcto, sin usar y no expirado). Marca el token como usado.
+ * (hash correcto, sin usar y no expirado). Revoca TODOS los enlaces vigentes
+ * del usuario en la misma transacción para garantizar el un solo uso.
  */
 @Injectable()
 export class ResetPasswordUseCase {
@@ -33,8 +34,8 @@ export class ResetPasswordUseCase {
         where: { id: record.userId },
         data: { passwordHash, mustChangePassword: false },
       }),
-      this.prisma.passwordResetToken.update({
-        where: { id: record.id },
+      this.prisma.passwordResetToken.updateMany({
+        where: { userId: record.userId, usedAt: null },
         data: { usedAt },
       }),
     ]);

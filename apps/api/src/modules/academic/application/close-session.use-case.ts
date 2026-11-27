@@ -23,6 +23,9 @@ export class CloseSessionUseCase {
     if (session.status === 'CANCELLED') {
       throw new ValidationError('La sesión fue cancelada y no puede cerrarse');
     }
+    if (session.status !== 'IN_PROGRESS') {
+      throw new ValidationError('Sólo se puede cerrar una sesión en curso');
+    }
 
     return this.sessions.closeSession(sessionId, this.clock.now(), closedById);
   }

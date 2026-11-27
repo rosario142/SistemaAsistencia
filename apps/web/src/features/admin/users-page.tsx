@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { ApiError } from '@/shared/api-client/client';
-import type { RoleName, User, CreateUserRequest, AssignRolesRequest, ListUsersParams } from '@/shared/api-client/types';
+import type { RoleName, User, CreateUserRequest, ListUsersParams } from '@/shared/api-client/types';
 import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
 import { Card } from '@/shared/ui/Card';
@@ -10,7 +10,7 @@ import { Select } from '@/shared/ui/Select';
 import { SpinnerOverlay } from '@/shared/ui/Spinner';
 import { Table, type Column } from '@/shared/ui/Table';
 import { useAuth } from '@/features/auth/use-auth';
-import { useUsers, useCreateUser, useAssignRoles } from './use-users';
+import { useUsers, useCreateUser, useAssignRoles, useSetUserActive } from './use-users';
 
 const PAGE_SIZE = 10;
 
@@ -57,6 +57,7 @@ export function UsersPage() {
   const listQuery = useUsers(params);
   const createMutation = useCreateUser();
   const assignRolesMutation = useAssignRoles();
+  const setActiveMutation = useSetUserActive();
 
   function resetForm() {
     setFormData({
@@ -123,7 +124,22 @@ export function UsersPage() {
   }
 
   async function handleToggleActive(user: User) {
-    setFeedback({ kind: 'error', text: 'Cambiar estado activo/inactivo requiere endpoint PATCH /users/:id no implementado.' });
+    try {
+      const updated = await setActiveMutation.mutateAsync({
+        userId: user.id,
+        active: !user.active,
+      });
+      setFeedback({
+        kind: 'success',
+        text: `Usuario ${updated.active ? 'activado' : 'desactivado'} correctamente.`,
+      });
+      listQuery.refetch();
+    } catch (cause) {
+      setFeedback({
+        kind: 'error',
+        text: cause instanceof ApiError ? cause.message : 'No se pudo cambiar el estado del usuario.',
+      });
+    }
   }
 
   const columns: Column<User>[] = [
@@ -178,7 +194,7 @@ export function UsersPage() {
           <Select
             label="Estado"
             placeholder="Todos"
-            value={activeFilter}
+            value={activeFilter === '' ? '' : String(activeFilter)}
             options={[
               { value: 'true', label: 'Activos' },
               { value: 'false', label: 'Inactivos' },

@@ -13,13 +13,17 @@ interface NavItem {
 const MAIN_NAV: NavItem[] = [
   { to: '/', label: 'Inicio', testId: 'nav-home', end: true },
   { to: '/attendance', label: 'Asistencia', testId: 'nav-attendance' },
+  { to: '/alerts', label: 'Alertas', testId: 'nav-alerts' },
   { to: '/justifications', label: 'Justificaciones', testId: 'nav-justifications' },
   { to: '/reports', label: 'Reportes', testId: 'nav-reports' },
 ];
 
 const ADMIN_NAV: NavItem[] = [
+  { to: '/academic', label: 'Gestión académica', testId: 'nav-admin-academic' },
+  { to: '/enrollment', label: 'Matrícula', testId: 'nav-admin-enrollment' },
   { to: '/admin/users', label: 'Usuarios', testId: 'nav-admin-users' },
   { to: '/admin/policies', label: 'Políticas de asistencia', testId: 'nav-admin-policies' },
+  { to: '/admin/audit', label: 'Auditoría', testId: 'nav-admin-audit' },
 ];
 
 function NavList({ items }: { items: NavItem[] }) {
