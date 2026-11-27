@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
-import { Page, PrismaService } from '../../../shared';
+import { Page, PrismaService, type TransactionClient } from '../../../shared';
 import {
   type AttendanceListFilter,
   type AttendanceRecordWithContext,
@@ -116,8 +116,12 @@ export class PrismaAttendanceRepository implements AttendanceRepository {
     });
   }
 
-  findById(id: string): Promise<AttendanceRecordWithContext | null> {
-    return this.prisma.attendanceRecord.findUnique({ where: { id }, include: ATTENDANCE_INCLUDE });
+  findById(
+    id: string,
+    tx?: TransactionClient,
+  ): Promise<AttendanceRecordWithContext | null> {
+    const db = tx ?? this.prisma;
+    return db.attendanceRecord.findUnique({ where: { id }, include: ATTENDANCE_INCLUDE });
   }
 
   correct(
@@ -125,8 +129,10 @@ export class PrismaAttendanceRepository implements AttendanceRepository {
     status: CreateMarkData['status'],
     reason: string,
     correctedAt: Date,
+    tx?: TransactionClient,
   ): Promise<AttendanceRecordWithContext> {
-    return this.prisma.attendanceRecord.update({
+    const db = tx ?? this.prisma;
+    return db.attendanceRecord.update({
       where: { id },
       data: { status, correctionReason: reason, correctedAt },
       include: ATTENDANCE_INCLUDE,

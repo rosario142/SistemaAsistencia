@@ -34,6 +34,8 @@ export const attendanceKeys = {
 export interface UseSessionsOptions {
   /** Mantiene la página anterior mientras carga la siguiente (evita saltos). */
   keepPrevious?: boolean;
+  /** Permite diferir la consulta (p. ej., hasta abrir la pestaña de registros). */
+  enabled?: boolean;
 }
 
 /** Listado paginado de sesiones de clase con filtros de fecha/estado. */
@@ -44,6 +46,7 @@ export function useSessions(
   return useQuery<Page<ClassSession>, ApiError>({
     queryKey: attendanceKeys.sessions(params),
     queryFn: () => academicApi.listSessions(params),
+    enabled: options.enabled ?? true,
     placeholderData: options.keepPrevious === false ? undefined : keepPreviousData,
   });
 }

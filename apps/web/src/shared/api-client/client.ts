@@ -1,14 +1,23 @@
 /**
  * Cliente HTTP propio (sin axios) para la API de SICAE.
  *
- * - Base fija: `/api/v1` (en desarrollo Vite hace proxy hacia `http://localhost:3000`).
+ * - Base configurable con `VITE_API_URL` (por defecto `/api/v1`). En desarrollo
+ *   Vite hace proxy hacia `http://localhost:3000`; en Docker el contenedor web
+ *   publica `/api/` hacia el servicio `api`, así que el mismo origen funciona.
  * - Adjunta `Authorization: Bearer <token>` desde `localStorage` cuando existe.
  * - `FormData` se envía sin forzar `Content-Type` para que el navegador
  *   establece el `boundary` multipart correctamente.
  * - Los errores se normalizan en `ApiError` con `statusCode` y `message`.
  */
 
-export const API_BASE_PATH = '/api/v1';
+const configuredBase = import.meta.env.VITE_API_URL;
+
+/** Prefijo de la API; se normaliza para evitar barras dobles al concatenar. */
+export const API_BASE_PATH = (
+  typeof configuredBase === 'string' && configuredBase.trim().length > 0
+    ? configuredBase.trim()
+    : '/api/v1'
+).replace(/\/+$/, '');
 
 const TOKEN_STORAGE_KEY = 'sicae_token';
 

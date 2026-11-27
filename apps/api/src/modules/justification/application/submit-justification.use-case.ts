@@ -17,10 +17,12 @@ import {
 import { FileStorageService } from '../infrastructure/file-storage.service';
 import { isJustificationManager } from './justification-access';
 
-/** MIME types admitidos para los adjuntos de una justificación. */
+/** MIME types admitidos para los adjuntos de una justificación (RF-JU-01). */
 const ALLOWED_MIME_TYPES = new Set(['application/pdf', 'image/jpeg', 'image/png']);
-/** Límite de defensa en profundidad (el interceptor ya limita a 10 archivos). */
-const MAX_ATTACHMENTS = 10;
+/** Número máximo de adjuntos; coincide con el límite del interceptor y del SPA. */
+export const MAX_ATTACHMENTS = 3;
+/** RF-JU-01: 20 MB en TOTAL, no por archivo. */
+export const MAX_TOTAL_BYTES = 20 * 1024 * 1024;
 
 export interface SubmitJustificationCommand {
   attendanceRecordId: string;
@@ -75,11 +77,15 @@ export class SubmitJustificationUseCase {
     if (files.length > MAX_ATTACHMENTS) {
       throw new ValidationError(`Máximo ${MAX_ATTACHMENTS} adjuntos por justificación`);
     }
-    // Se validan TODOS los MIME antes de escribir nada en disco.
+    // Se validan TODOS los MIME y el tamaño total antes de escribir en disco.
     for (const file of files) {
       if (!file || !ALLOWED_MIME_TYPES.has(file.mimetype)) {
         throw new ValidationError('Los adjuntos deben ser PDF, JPEG o PNG');
       }
+    }
+    const totalBytes = files.reduce((sum, file) => sum + (file?.size ?? 0), 0);
+    if (totalBytes > MAX_TOTAL_BYTES) {
+      throw new ValidationError('El tamaño total de los adjuntos no puede superar 20 MB');
     }
 
     const now = this.clock.now();

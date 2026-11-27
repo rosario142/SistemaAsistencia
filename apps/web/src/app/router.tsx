@@ -2,6 +2,8 @@ import { createBrowserRouter } from 'react-router-dom';
 import { AppLayout } from './layout/AppLayout';
 import { NotFoundPage } from './not-found-page';
 import { LoginPage } from '@/features/auth/login-page';
+import { ForgotPasswordPage } from '@/features/auth/forgot-password-page';
+import { ResetPasswordPage } from '@/features/auth/reset-password-page';
 import { AcademicPage } from '@/features/academic/academic-page';
 import { EnrollmentPage } from '@/features/enrollment/enrollment-page';
 import { AlertsPage } from '@/features/followup/alerts-page';
@@ -16,12 +18,14 @@ import { UsersPage } from '@/features/admin/users-page';
 
 /**
  * Árbol de rutas (react-router-dom v7):
- * - `/login` es pública.
+ * - `/login`, `/forgot-password` y `/reset-password` son públicas.
  * - El resto vive bajo `AppLayout`, que envuelve todo en `AuthGuard`.
  * - `*` renderiza el 404 dentro del layout.
  */
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
+  { path: '/forgot-password', element: <ForgotPasswordPage /> },
+  { path: '/reset-password', element: <ResetPasswordPage /> },
   {
     path: '/',
     element: <AppLayout />,

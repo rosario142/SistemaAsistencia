@@ -249,6 +249,13 @@ export const justificationApi = {
   ): Promise<Justification> {
     return api.patch<Justification>(`/justifications/${justificationId}/review`, body);
   },
+  /**
+   * GET /justifications/attachments/:id — descarga autenticada del adjunto.
+   * No se puede usar un `<a href>`: el endpoint exige `Authorization: Bearer`.
+   */
+  downloadAttachment(attachmentId: string): Promise<void> {
+    return download(`/justifications/attachments/${attachmentId}`, undefined, 'adjunto');
+  },
 };
 
 // ---------------------------- Seguimiento ----------------------------

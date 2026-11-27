@@ -6,20 +6,26 @@ import {
   Patch,
   Post,
   Query,
+  Req,
   Res,
   UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { basename, resolve } from 'node:path';
 import { Page } from '../../../shared';
+import { auditContextFrom } from '../../audit/audit-context';
 import { DownloadAttachmentUseCase } from '../application/download-attachment.use-case';
 import { GetJustificationUseCase } from '../application/get-justification.use-case';
 import { ListJustificationsUseCase } from '../application/list-justifications.use-case';
 import { ReviewJustificationUseCase } from '../application/review-justification.use-case';
-import { SubmitJustificationUseCase } from '../application/submit-justification.use-case';
+import {
+  MAX_ATTACHMENTS,
+  MAX_TOTAL_BYTES,
+  SubmitJustificationUseCase,
+} from '../application/submit-justification.use-case';
 import type { UploadedFile } from '../domain/ports/justification.repository';
 import { CurrentUser } from '../../identity/presentation/decorators/current-user.decorator';
 import { Roles } from '../../identity/presentation/decorators/roles.decorator';
@@ -63,8 +69,9 @@ export class JustificationsController {
   @Post()
   @Roles('ADMIN', 'COORDINADOR_ACADEMICO', 'ESTUDIANTE')
   @UseInterceptors(
-    FilesInterceptor('attachments[]', 10, {
-      limits: { fileSize: 20 * 1024 * 1024, files: 10 }, // 20 MB por archivo, máximo 10
+    FilesInterceptor('attachments[]', MAX_ATTACHMENTS, {
+      // El total de 20 MB se valida además en el caso de uso (RF-JU-01).
+      limits: { fileSize: MAX_TOTAL_BYTES, files: MAX_ATTACHMENTS },
     }),
   )
   @ApiConsumes('multipart/form-data')
@@ -131,11 +138,13 @@ export class JustificationsController {
     @Param('id') id: string,
     @Body() dto: ReviewJustificationDto,
     @CurrentUser() user: AuthUser,
+    @Req() request: Request,
   ): Promise<JustificationResponse> {
     const justification = await this.reviewJustificationUseCase.execute(
       id,
       { decision: dto.decision, comment: dto.comment },
       user,
+      auditContextFrom(request),
     );
     return toJustificationResponse(justification);
   }

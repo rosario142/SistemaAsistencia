@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '@/features/auth/use-auth';
+import { BrandMark } from '@/shared/ui/BrandMark';
 import { cn } from '@/shared/utils/cn';
 
 interface NavItem {
@@ -53,10 +54,11 @@ export function Sidebar() {
   return (
     <aside className="layout__sidebar sidebar">
       <div className="sidebar__brand">
-        <span className="sidebar__logo" aria-hidden="true">
-          S
+        <BrandMark />
+        <span className="sidebar__brand-text">
+          <span className="sidebar__name">SICAE</span>
+          <span className="sidebar__institute">Instituto de Educación</span>
         </span>
-        <span className="sidebar__name">SICAE</span>
       </div>
 
       <nav className="sidebar__nav" aria-label="Navegación principal">
@@ -71,7 +73,7 @@ export function Sidebar() {
         ) : null}
       </nav>
 
-      <p className="sidebar__footer muted">Asistencia Estudiantil</p>
+      <p className="sidebar__footer">Asistencia Estudiantil · Uso autorizado</p>
     </aside>
   );
 }

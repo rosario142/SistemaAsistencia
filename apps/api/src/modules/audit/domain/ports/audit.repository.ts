@@ -1,5 +1,5 @@
 import type { AuditLog } from '@prisma/client';
-import type { Page } from '../../../../shared';
+import type { Page, TransactionClient } from '../../../../shared';
 
 /** Token de inyección del repositorio de auditoría. */
 export const AUDIT_REPOSITORY = Symbol('AUDIT_REPOSITORY');
@@ -20,6 +20,12 @@ export interface AuditRecord {
   userAgent?: string;
 }
 
+/** Datos de la request que deben viajar a la auditoría de los flujos críticos. */
+export interface AuditContext {
+  ipAddress?: string;
+  userAgent?: string;
+}
+
 export interface AuditListFilter {
   entityType?: string;
   userId?: string;
@@ -30,5 +36,7 @@ export interface AuditListFilter {
 /** Puerto de persistencia del log de auditoría (solo inserción + consulta). */
 export interface AuditRepository {
   record(entry: AuditRecord): Promise<void>;
+  /** Escribe dentro de la transacción que contiene la mutación de negocio. */
+  recordInTx(tx: TransactionClient, entry: AuditRecord): Promise<void>;
   list(filter: AuditListFilter): Promise<Page<AuditLog>>;
 }

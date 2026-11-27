@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ApiError } from '@/shared/api-client/client';
+import { justificationApi } from '@/shared/api-client/endpoints';
 import type { Justification, JustificationStatus, ReviewDecision } from '@/shared/api-client/types';
 import { Badge, justificationBadge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
@@ -10,6 +11,7 @@ import { Select } from '@/shared/ui/Select';
 import { SpinnerOverlay } from '@/shared/ui/Spinner';
 import { Table, type Column } from '@/shared/ui/Table';
 import { useAuth } from '@/features/auth/use-auth';
+import { useStudents } from '@/features/enrollment/use-enrollment';
 import { formatDateTime } from '@/shared/utils/format-date';
 import { SubmitJustificationForm } from './submit-justification-form';
 import { useJustifications, useReviewJustification } from './use-justifications';
@@ -33,23 +35,41 @@ interface ReviewTarget {
  */
 export function JustificationsPage() {
   const { hasRole } = useAuth();
-  const canReview =
-    hasRole('ADMIN') || hasRole('COORDINADOR_ACADEMICO') || hasRole('DOCENTE');
+  // Coincide con @Roles del endpoint PATCH /justifications/:id/review.
+  const canReview = hasRole('ADMIN') || hasRole('COORDINADOR_ACADEMICO');
 
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<JustificationStatus | ''>('');
+  const [studentFilter, setStudentFilter] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [target, setTarget] = useState<ReviewTarget | null>(null);
   const [comment, setComment] = useState('');
   const [commentError, setCommentError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
 
-  const listQuery = useJustifications({ page, pageSize: PAGE_SIZE, ...(status ? { status } : {}) });
+  // Sólo directivos pueden filtrar por estudiante; para ellos no hay restricción
+  // de roles en GET /students, así que la lista se carga bajo demanda.
+  const studentsQuery = useStudents(
+    { page: 1, pageSize: 100 },
+    { enabled: canReview },
+  );
+  const studentOptions =
+    studentsQuery.data?.items.map((student) => ({
+      value: student.id,
+      label: `${student.code} — ${student.firstName} ${student.lastName}`,
+    })) ?? [];
+
+  const listQuery = useJustifications({
+    page,
+    pageSize: PAGE_SIZE,
+    ...(status ? { status } : {}),
+    ...(canReview && studentFilter ? { studentId: studentFilter } : {}),
+  });
   const reviewMutation = useReviewJustification();
 
   useEffect(() => {
     setPage(1);
-  }, [status]);
+  }, [status, studentFilter]);
 
   function openReview(justification: Justification, decision: ReviewDecision): void {
     setTarget({ justification, decision });
@@ -61,6 +81,20 @@ export function JustificationsPage() {
     setTarget(null);
     setComment('');
     setCommentError(null);
+  }
+
+  async function handleDownload(attachmentId: string, fileName: string): Promise<void> {
+    try {
+      await justificationApi.downloadAttachment(attachmentId);
+    } catch (cause) {
+      setFeedback({
+        kind: 'error',
+        text:
+          cause instanceof ApiError
+            ? cause.message
+            : `No se pudo descargar ${fileName}.`,
+      });
+    }
   }
 
   async function handleConfirmReview(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -123,9 +157,15 @@ export function JustificationsPage() {
           <ul className="attachment-list">
             {item.attachments.map((attachment) => (
               <li key={attachment.id}>
-                <a href={attachment.url} target="_blank" rel="noreferrer">
+                <button
+                  type="button"
+                  className="link-button"
+                  title={`Descargar ${attachment.fileName}`}
+                  onClick={() => void handleDownload(attachment.id, attachment.fileName)}
+                  data-testid="justification-attachment-download"
+                >
                   {attachment.fileName}
-                </a>
+                </button>
               </li>
             ))}
           </ul>
@@ -208,6 +248,16 @@ export function JustificationsPage() {
             data-testid="justifications-filter-status"
             onChange={(event) => setStatus(event.target.value as JustificationStatus | '')}
           />
+          {canReview ? (
+            <Select
+              label="Estudiante"
+              placeholder="Todos los estudiantes"
+              value={studentFilter}
+              options={studentOptions}
+              data-testid="justifications-filter-student"
+              onChange={(event) => setStudentFilter(event.target.value)}
+            />
+          ) : null}
         </div>
       </Card>
 

@@ -36,6 +36,7 @@ export function EnrollmentPage() {
   const [studentQuery, setStudentQuery] = useState('');
   const [careerFilter, setCareerFilter] = useState('');
   const [sectionFilter, setSectionFilter] = useState('');
+  const [enrollmentStudentFilter, setEnrollmentStudentFilter] = useState('');
   const [enrollmentStatus, setEnrollmentStatus] = useState<EnrollmentStatus | ''>('');
   const [feedback, setFeedback] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -62,6 +63,7 @@ export function EnrollmentPage() {
     page: enrollmentPage,
     pageSize: PAGE_SIZE,
     sectionId: sectionFilter || undefined,
+    studentId: enrollmentStudentFilter || undefined,
     status: enrollmentStatus || undefined,
   };
 
@@ -197,6 +199,7 @@ export function EnrollmentPage() {
           <Card title="Filtros">
             <div className="toolbar">
               <Select label="Sección" options={sectionOptions} placeholder="Todas" value={sectionFilter} onChange={(e) => { setSectionFilter(e.target.value); setEnrollmentPage(1); }} />
+              <Select label="Estudiante" options={studentOptions} placeholder="Todos" value={enrollmentStudentFilter} data-testid="enrollment-filter-student" onChange={(e) => { setEnrollmentStudentFilter(e.target.value); setEnrollmentPage(1); }} />
               <Select label="Estado" options={STATUS_OPTIONS} placeholder="Todos" value={enrollmentStatus} onChange={(e) => { setEnrollmentStatus(e.target.value as EnrollmentStatus | ''); setEnrollmentPage(1); }} />
             </div>
           </Card>

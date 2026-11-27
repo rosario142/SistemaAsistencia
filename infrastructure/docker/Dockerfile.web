@@ -27,8 +27,10 @@ RUN pnpm --filter @sicae/web build
 # --- Etapa runtime: nginx con la SPA compilada --------------------------------
 FROM nginx:1.27-alpine AS runtime
 
-# Conf del contenedor web (estáticos + fallback SPA). La copia se hace en el
-# build para que la imagen sea autocontenida.
+# Configuración global (rate limit, cabeceras de seguridad, gzip) + servidor
+# virtual del contenedor web (estáticos, fallback SPA y proxy /api/).
+# La copia se hace en el build para que la imagen sea autocontenida.
+COPY infrastructure/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY infrastructure/nginx/web.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /repo/apps/web/dist /usr/share/nginx/html
 

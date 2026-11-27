@@ -4,7 +4,7 @@ import type {
   Prisma,
   Student,
 } from '@prisma/client';
-import type { Page } from '../../../../shared';
+import type { Page, TransactionClient } from '../../../../shared';
 
 /** Token de inyección del repositorio de justificaciones. */
 export const JUSTIFICATION_REPOSITORY = Symbol('JUSTIFICATION_REPOSITORY');
@@ -88,8 +88,18 @@ export interface JustificationRepository {
   findStudentEmailById(studentId: string): Promise<string | null>;
   createJustification(data: CreateJustificationData): Promise<JustificationWithAttachments>;
   listJustifications(filter: JustificationListFilter): Promise<Page<JustificationWithAttachments>>;
-  findJustificationById(id: string): Promise<JustificationWithAttachments | null>;
+  findJustificationById(
+    id: string,
+    tx?: TransactionClient,
+  ): Promise<JustificationWithAttachments | null>;
   findAttachmentForDownload(id: string): Promise<AttachmentForDownload | null>;
-  /** Actualiza la solicitud y el registro de asistencia en una sola transacción. */
-  reviewJustification(data: ReviewJustificationData): Promise<ReviewJustificationResult | null>;
+  /**
+   * Actualiza la solicitud y el registro de asistencia en una sola transacción.
+   * Si se recibe `tx`, se reutiliza la transacción del caso de uso (que también
+   * escribe la auditoría); si no, abre la suya propia.
+   */
+  reviewJustification(
+    data: ReviewJustificationData,
+    tx?: TransactionClient,
+  ): Promise<ReviewJustificationResult | null>;
 }

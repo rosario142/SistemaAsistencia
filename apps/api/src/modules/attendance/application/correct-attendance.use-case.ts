@@ -1,7 +1,15 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { AttendanceStatus } from '@prisma/client';
-import { CLOCK, NotFoundError, ValidationError, type Clock } from '../../../shared';
+import {
+  CLOCK,
+  NotFoundError,
+  TRANSACTION_RUNNER,
+  ValidationError,
+  type Clock,
+  type TransactionRunner,
+} from '../../../shared';
 import { AuditService } from '../../audit/application/audit.service';
+import type { AuditContext } from '../../audit/domain/ports/audit.repository';
 import type { AuthUser } from '../../identity/presentation/types/auth-user.type';
 import {
   ATTENDANCE_REPOSITORY,
@@ -19,43 +27,54 @@ export interface CorrectAttendanceCommand {
 /**
  * Corrige el estado de un registro, dejando constancia del valor anterior y
  * del nuevo en el log de auditoría (ADMIN / COORDINADOR_ACADEMICO).
+ *
+ * RNF-06: el cambio de estado y su auditoría se escriben en la MISMA
+ * transacción; si falla la auditoría, se revierte la corrección.
  */
 @Injectable()
 export class CorrectAttendanceUseCase {
   constructor(
     @Inject(ATTENDANCE_REPOSITORY) private readonly attendance: AttendanceRepository,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(TRANSACTION_RUNNER) private readonly txRunner: TransactionRunner,
     private readonly audit: AuditService,
   ) {}
 
   async execute(
     command: CorrectAttendanceCommand,
     user: AuthUser,
+    context: AuditContext = {},
   ): Promise<AttendanceRecordWithContext> {
     const reason = command.reason.trim();
     if (!reason) throw new ValidationError('La razón de la corrección es obligatoria');
 
-    const before = await this.attendance.findById(command.id);
-    if (!before) throw new NotFoundError('Registro de asistencia', command.id);
+    return this.txRunner.run(async (tx) => {
+      const before = await this.attendance.findById(command.id, tx);
+      if (!before) throw new NotFoundError('Registro de asistencia', command.id);
 
-    const after = await this.attendance.correct(
-      command.id,
-      command.status,
-      reason,
-      this.clock.now(),
-    );
+      const after = await this.attendance.correct(
+        command.id,
+        command.status,
+        reason,
+        this.clock.now(),
+        tx,
+      );
 
-    // El interceptor global excluye esta ruta: la auditoría se hace aquí.
-    await this.audit.record({
-      action: 'CORRECTED_ATTENDANCE',
-      entityType: 'AttendanceRecord',
-      entityId: after.id,
-      before: toAuditSnapshot(before),
-      after: toAuditSnapshot(after),
-      userId: user.id,
+      // El interceptor global excluye esta ruta: la auditoría se hace aquí,
+      // dentro de la transacción y propagando errores (no degradación elegante).
+      await this.audit.recordInTx(tx, {
+        action: 'CORRECTED_ATTENDANCE',
+        entityType: 'AttendanceRecord',
+        entityId: after.id,
+        before: toAuditSnapshot(before),
+        after: toAuditSnapshot(after),
+        userId: user.id,
+        ipAddress: context.ipAddress,
+        userAgent: context.userAgent,
+      });
+
+      return after;
     });
-
-    return after;
   }
 }
 

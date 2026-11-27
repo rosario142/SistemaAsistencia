@@ -8,6 +8,7 @@ funcionan igualmente en **Windows desde Git Bash o WSL** (ver más abajo).
 |---|---|
 | `backup.sh` | Volcado horario (`pg_dump` + gzip) con marca de tiempo y retención de 7 días |
 | `restore.sh` | Restauración desde un `.sql.gz` con confirmación explícita |
+| `start-local-postgres.ps1` | Arranca/detiene el PostgreSQL local persistente de SICAE en Windows |
 
 ## Requisitos
 
@@ -59,6 +60,29 @@ DATABASE_URL="postgresql://sicae:sicae_secret@localhost:5432/sicae" \
 > **Peligro**: la restauración sobrescribe los datos existentes. El script
 > muestra el archivo y el host de destino y exige responder `y` para continuar.
 > Recomendación: hacer siempre un backup (`backup.sh`) justo antes de restaurar.
+
+## PostgreSQL local persistente (Windows)
+
+El entorno de desarrollo usa PostgreSQL 16 en una ubicación estable, fuera de `%TEMP%`:
+
+| Concepto | Valor |
+|---|---|
+| Binarios | `C:\Users\Valery\AppData\Local\SICAE\postgres` |
+| Datos | `C:\Users\Valery\AppData\Local\SICAE\postgres-data` |
+| Base / usuario | `sicae` / `sicae` |
+| Contraseña | `sicae_secret` (solo desarrollo) |
+| Puerto | `5432` |
+| `DATABASE_URL` | `postgresql://sicae:sicae_secret@localhost:5432/sicae?schema=public` |
+
+```powershell
+# Arrancar (si ya está activo no hace nada)
+powershell -NoProfile -ExecutionPolicy Bypass -File infrastructure/scripts/start-local-postgres.ps1
+
+# Detener de forma limpia
+powershell -NoProfile -ExecutionPolicy Bypass -File infrastructure/scripts/start-local-postgres.ps1 -Stop
+```
+
+La API lee estas credenciales desde `apps/api/.env` (ignorado por Git). Para producción usa Docker Compose o un servidor PostgreSQL real; no esta instancia local.
 
 ## Ejecución en Windows (Git Bash / WSL)
 

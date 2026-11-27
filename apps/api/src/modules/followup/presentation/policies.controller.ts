@@ -1,7 +1,9 @@
-import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AttendancePolicy } from '@prisma/client';
+import type { Request } from 'express';
 import { Page } from '../../../shared';
+import { setAuditSnapshot } from '../../audit/audit.interceptor';
 import { CreatePolicyUseCase } from '../application/create-policy.use-case';
 import { ListPoliciesUseCase } from '../application/list-policies.use-case';
 import { Roles } from '../../identity/presentation/decorators/roles.decorator';
@@ -33,8 +35,14 @@ export class PoliciesController {
   @Post()
   @Roles('ADMIN', 'COORDINADOR_ACADEMICO')
   @ApiOperation({ summary: 'Crea una política de asistencia (ADMIN / COORDINADOR_ACADEMICO)' })
-  async create(@Body() dto: CreatePolicyDto): Promise<PolicyResponse> {
+  async create(
+    @Body() dto: CreatePolicyDto,
+    @Req() request: Request,
+  ): Promise<PolicyResponse> {
     const policy: AttendancePolicy = await this.createPolicyUseCase.execute(dto);
-    return toPolicyResponse(policy);
+    const response = toPolicyResponse(policy);
+    // Una creación no tiene estado previo: se registra el objeto creado.
+    setAuditSnapshot(request, { after: response });
+    return response;
   }
 }

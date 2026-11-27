@@ -17,6 +17,7 @@ import { JustificationModule } from './modules/justification/justification.modul
 import { FollowupModule } from './modules/followup/followup.module';
 import { ReportingModule } from './modules/reporting/reporting.module';
 import { AuditModule } from './modules/audit/audit.module';
+import { HealthModule } from './modules/health/health.module';
 
 import { JwtAuthGuard } from './modules/identity/presentation/guards/jwt-auth.guard';
 import { RolesGuard } from './modules/identity/presentation/guards/roles.guard';
@@ -43,6 +44,7 @@ import { AuditInterceptor } from './modules/audit/audit.interceptor';
     FollowupModule,
     ReportingModule,
     AuditModule,
+    HealthModule,
   ],
   providers: [
     // Límite de peticiones por IP (rate limiting)

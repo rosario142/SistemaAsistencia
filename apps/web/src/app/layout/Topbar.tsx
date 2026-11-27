@@ -1,4 +1,5 @@
 import { useAuth } from '@/features/auth/use-auth';
+import { BrandMark } from '@/shared/ui/BrandMark';
 import { statusLabel } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
 
@@ -10,15 +11,25 @@ export function Topbar() {
 
   return (
     <header className="layout__topbar topbar">
-      <div className="topbar__user">
-        <span className="topbar__avatar" aria-hidden="true">
-          {fullName ? fullName.charAt(0).toUpperCase() : '?'}
-        </span>
-        <div className="topbar__user-info">
-          <span className="topbar__name">{fullName || 'Usuario'}</span>
-          <span className="topbar__roles">
-            {user?.roles.map((role) => statusLabel(role)).join(' · ') ?? ''}
+      <div className="topbar__section">
+        <div className="topbar__identity">
+          <BrandMark compact />
+          <span className="topbar__identity-text">
+            <span className="topbar__identity-name">Instituto de Educación</span>
+            <span className="topbar__identity-sub">Portal de asistencia estudiantil</span>
           </span>
+        </div>
+
+        <div className="topbar__user">
+          <span className="topbar__avatar" aria-hidden="true">
+            {fullName ? fullName.charAt(0).toUpperCase() : '?'}
+          </span>
+          <div className="topbar__user-info">
+            <span className="topbar__name">{fullName || 'Usuario'}</span>
+            <span className="topbar__roles">
+              {user?.roles.map((role) => statusLabel(role)).join(' · ') ?? ''}
+            </span>
+          </div>
         </div>
       </div>
 

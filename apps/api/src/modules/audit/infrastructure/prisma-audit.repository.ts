@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { AuditLog, Prisma } from '@prisma/client';
-import { Page, PrismaService } from '../../../shared';
+import { Page, PrismaService, type TransactionClient } from '../../../shared';
 import {
   type AuditListFilter,
   type AuditRecord,
@@ -12,19 +12,13 @@ import {
 export class PrismaAuditRepository implements AuditRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async record(entry: AuditRecord): Promise<void> {
-    await this.prisma.auditLog.create({
-      data: {
-        action: entry.action,
-        entityType: entry.entityType,
-        entityId: entry.entityId,
-        before: this.toJson(entry.before),
-        after: this.toJson(entry.after),
-        userId: entry.userId,
-        ipAddress: entry.ipAddress,
-        userAgent: entry.userAgent,
-      },
-    });
+  record(entry: AuditRecord): Promise<void> {
+    return this.write(this.prisma, entry);
+  }
+
+  /** La escritura ocurre en la MISMA transacción que la mutación auditada. */
+  recordInTx(tx: TransactionClient, entry: AuditRecord): Promise<void> {
+    return this.write(tx, entry);
   }
 
   list(filter: AuditListFilter): Promise<Page<AuditLog>> {
@@ -44,6 +38,25 @@ export class PrismaAuditRepository implements AuditRepository {
         }),
       () => this.prisma.auditLog.count({ where }),
     );
+  }
+
+  /** Cliente Prisma usual o de transacción: ambos exponen `auditLog.create`. */
+  private async write(
+    db: Pick<PrismaService, 'auditLog'> | TransactionClient,
+    entry: AuditRecord,
+  ): Promise<void> {
+    await db.auditLog.create({
+      data: {
+        action: entry.action,
+        entityType: entry.entityType,
+        entityId: entry.entityId,
+        before: this.toJson(entry.before),
+        after: this.toJson(entry.after),
+        userId: entry.userId,
+        ipAddress: entry.ipAddress,
+        userAgent: entry.userAgent,
+      },
+    });
   }
 
   /** Convierte cualquier valor a un valor JSON válido para Prisma. */

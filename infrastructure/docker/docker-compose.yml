@@ -72,6 +72,12 @@ services:
     volumes:
       # Adjuntos de justificaciones: persisten fuera del contenedor.
       - uploads:/app/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/v1/health >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
     networks:
       - sicae
 
@@ -84,6 +90,10 @@ services:
         # URL de la API embebida en el bundle en tiempo de build.
         VITE_API_URL: ${VITE_API_URL:-/api/v1}
     restart: unless-stopped
+    depends_on:
+      api:
+        # El contenedor web proxya /api/ hacia api: espera a que esté sano.
+        condition: service_healthy
     # Siembra el volumen compartido "web_dist" con los estáticos compilados y
     # luego arranca nginx normalmente. Así el servicio "nginx" (perfil "tls")
     # puede servir la SPA directamente con infrastructure/nginx/default.conf.
@@ -92,6 +102,11 @@ services:
       - web_dist:/webdist
     ports:
       - "8080:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     networks:
       - sicae
 
@@ -101,11 +116,18 @@ services:
     profiles: ["tls"]
     restart: unless-stopped
     depends_on:
-      - api
-      - web
+      api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
     ports:
       - "80:80"
       - "443:443"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     volumes:
       # Configuración global (gzip, rate limiting, cabeceras) + servidores.
       - ../nginx/nginx.conf:/etc/nginx/nginx.conf:ro

@@ -4,10 +4,11 @@ import { Button } from '@/shared/ui/Button';
 import { Input } from '@/shared/ui/Input';
 import { useSubmitJustification } from './use-justifications';
 
-/** Límite de archivos adjuntos fijado por el contrato de negocio. */
+/** Límites del contrato de negocio (RF-JU-01), iguales que en la API. */
 export const MAX_ATTACHMENTS = 3;
+export const MAX_TOTAL_BYTES = 20 * 1024 * 1024;
 
-const ACCEPTED_TYPES = 'image/*,application/pdf,.doc,.docx';
+const ACCEPTED_TYPES = 'application/pdf,image/jpeg,image/png';
 
 interface FormErrors {
   attendanceRecordId?: string;
@@ -34,6 +35,8 @@ function validate(
     errors.attachments = 'Adjunta al menos un archivo de respaldo.';
   } else if (files.length > MAX_ATTACHMENTS) {
     errors.attachments = `Solo puedes adjuntar un máximo de ${MAX_ATTACHMENTS} archivos.`;
+  } else if (files.reduce((sum, file) => sum + file.size, 0) > MAX_TOTAL_BYTES) {
+    errors.attachments = 'El tamaño total de los adjuntos no puede superar 20 MB.';
   }
   if (fileError) errors.attachments = fileError;
   return errors;
@@ -62,6 +65,9 @@ export function SubmitJustificationForm() {
       setFileError(`Solo puedes adjuntar un máximo de ${MAX_ATTACHMENTS} archivos.`);
       setFiles(list.slice(0, MAX_ATTACHMENTS));
       return;
+    }
+    if (list.reduce((sum, file) => sum + file.size, 0) > MAX_TOTAL_BYTES) {
+      setFileError('El tamaño total de los adjuntos no puede superar 20 MB.');
     }
     setFiles(list);
   }
@@ -144,8 +150,8 @@ export function SubmitJustificationForm() {
             aria-describedby="justification-files-hint"
             onChange={(event) => handleFilesChange(event.target.files)}
           />
-          <p className="form-field__hint" id="justification-files-hint">
-            Imágenes o PDF que acrediten el motivo.
+           <p className="form-field__hint" id="justification-files-hint">
+            PDF, JPG o PNG. Máximo {MAX_ATTACHMENTS} archivos y 20 MB en total.
           </p>
           {fileError ? (
             <p className="form-field__error" role="alert">

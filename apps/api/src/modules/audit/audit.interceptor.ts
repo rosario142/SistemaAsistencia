@@ -4,8 +4,25 @@ import { Observable, tap } from 'rxjs';
 import type { AuthUser } from '../identity/presentation/types/auth-user.type';
 import { AuditService } from './application/audit.service';
 
-interface AuditRequest extends Request {
+/** Request enriquecido por los controladores con snapshots de auditoría. */
+export interface AuditRequest extends Request {
   user?: AuthUser;
+  auditBefore?: unknown;
+  auditAfter?: unknown;
+}
+
+/**
+ * Adjunta el estado anterior/posterior de una mutación para que el
+ * interceptor global registre `before`/`after` reales (ADR-005, RF-AU-01).
+ * Debe llamarse en el controlador ANTES de ejecutar el caso de uso.
+ */
+export function setAuditSnapshot(
+  request: Request,
+  snapshot: { before?: unknown; after?: unknown },
+): void {
+  const auditRequest = request as AuditRequest;
+  if (snapshot.before !== undefined) auditRequest.auditBefore = snapshot.before;
+  if (snapshot.after !== undefined) auditRequest.auditAfter = snapshot.after;
 }
 
 /** Traducción de la primera segmento de la ruta al tipo de entidad del log. */
@@ -59,7 +76,8 @@ export class AuditInterceptor implements NestInterceptor {
           action: this.actionFor(request.method, path),
           entityType: this.entityTypeFor(path),
           entityId: this.entityIdFrom(body),
-          after: this.sanitize(request.body),
+          before: request.auditBefore,
+          after: request.auditAfter ?? this.sanitize(request.body),
           userId: request.user?.id ?? this.userIdFromResponse(body),
           ipAddress: request.ip,
           userAgent: this.userAgentFrom(request),

@@ -18,6 +18,9 @@ export function AppLayout() {
           <main className="layout__content">
             <Outlet />
           </main>
+          <footer className="layout__footer">
+            Instituto de Educación · SICAE — Sistema de Control de Asistencia Estudiantil
+          </footer>
         </div>
       </div>
     </AuthGuard>

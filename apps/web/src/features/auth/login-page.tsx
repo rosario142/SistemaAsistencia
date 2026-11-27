@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError } from '@/shared/api-client/client';
+import { AuthShell } from '@/shared/ui/AuthShell';
+import { BrandMark } from '@/shared/ui/BrandMark';
 import { Button } from '@/shared/ui/Button';
 import { Input } from '@/shared/ui/Input';
 import { useAuth } from './use-auth';
@@ -69,17 +71,15 @@ export function LoginPage() {
   }
 
   return (
-    <div className="login-page">
+    <AuthShell>
       <section className="login-card card" aria-labelledby="login-title">
         <header className="login-card__brand">
-          <span className="login-card__logo" aria-hidden="true">
-            S
-          </span>
+          <BrandMark />
           <div>
             <h1 className="login-card__title" id="login-title">
               SICAE
             </h1>
-            <p className="login-card__subtitle">Sistema de Control de Asistencia Estudiantil</p>
+            <p className="login-card__subtitle">Acceso al portal institucional</p>
           </div>
         </header>
 
@@ -136,10 +136,14 @@ export function LoginPage() {
 
         <footer className="login-card__footer">
           <p className="muted">
-            ¿Olvidaste tu contraseña? Solicita el restablecimiento al administrador del sistema.
+            ¿Olvidaste tu contraseña?{' '}
+            <Link to="/forgot-password" className="link-button" data-testid="login-forgot-link">
+              Recupérala aquí
+            </Link>
+            .
           </p>
         </footer>
       </section>
-    </div>
+    </AuthShell>
   );
 }

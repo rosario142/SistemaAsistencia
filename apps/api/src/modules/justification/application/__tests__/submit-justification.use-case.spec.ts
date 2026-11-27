@@ -119,6 +119,27 @@ describe('SubmitJustificationUseCase', () => {
     expect(storage.storeMany).not.toHaveBeenCalled();
   });
 
+  it('rechaza más de 3 adjuntos', async () => {
+    const files: UploadedFile[] = Array.from({ length: 4 }, () => ({ ...file }));
+
+    await expect(
+      useCase.execute({ attendanceRecordId: 'record-1', reason: 'Motivo', files }, adminUser),
+    ).rejects.toThrow('Máximo 3 adjuntos');
+    expect(storage.storeMany).not.toHaveBeenCalled();
+  });
+
+  it('rechaza un total superior a 20 MB aunque cada archivo sea menor', async () => {
+    const large = { ...file, size: 11 * 1024 * 1024 };
+
+    await expect(
+      useCase.execute(
+        { attendanceRecordId: 'record-1', reason: 'Motivo', files: [large, { ...large }] },
+        adminUser,
+      ),
+    ).rejects.toThrow('20 MB');
+    expect(storage.storeMany).not.toHaveBeenCalled();
+  });
+
   it('limpia los archivos si falla la persistencia', async () => {
     repository.createJustification.mockRejectedValue(new Error('DB caída'));
 

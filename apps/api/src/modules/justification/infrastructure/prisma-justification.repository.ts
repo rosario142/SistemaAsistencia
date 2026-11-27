@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma, type JustificationRequest, type Student } from '@prisma/client';
-import { ConflictError, Page, PrismaService } from '../../../shared';
+import { ConflictError, Page, PrismaService, type TransactionClient } from '../../../shared';
 import {
   type AttachmentForDownload,
   type AttendanceRecordForSubmission,
@@ -103,8 +103,12 @@ export class PrismaJustificationRepository implements JustificationRepository {
     );
   }
 
-  findJustificationById(id: string): Promise<JustificationWithAttachments | null> {
-    return this.prisma.justificationRequest.findUnique({
+  findJustificationById(
+    id: string,
+    tx?: TransactionClient,
+  ): Promise<JustificationWithAttachments | null> {
+    const db = tx ?? this.prisma;
+    return db.justificationRequest.findUnique({
       where: { id },
       include: JUSTIFICATION_INCLUDE,
     });
@@ -119,16 +123,18 @@ export class PrismaJustificationRepository implements JustificationRepository {
 
   reviewJustification(
     data: ReviewJustificationData,
+    tx?: TransactionClient,
   ): Promise<ReviewJustificationResult | null> {
     // Una sola transacción: decisión + estado del registro de asistencia.
-    return this.prisma.$transaction(async (tx) => {
-      const before = await tx.justificationRequest.findUnique({
+    // El caso de uso puede pasar su propia transacción para añadir la auditoría.
+    const work = async (client: TransactionClient) => {
+      const before = await client.justificationRequest.findUnique({
         where: { id: data.id },
         include: JUSTIFICATION_INCLUDE,
       });
       if (!before) return null;
 
-      const after = await tx.justificationRequest.update({
+      const after = await client.justificationRequest.update({
         where: { id: data.id },
         data: {
           status: data.decision,
@@ -140,7 +146,7 @@ export class PrismaJustificationRepository implements JustificationRepository {
       });
 
       // APPROVED => JUSTIFIED; REJECTED => la falta permanece ABSENT.
-      await tx.attendanceRecord.update({
+      await client.attendanceRecord.update({
         where: { id: before.attendanceRecordId },
         data: {
           status: this.attendanceStatusFor(data.decision),
@@ -148,7 +154,9 @@ export class PrismaJustificationRepository implements JustificationRepository {
       });
 
       return { before, after };
-    });
+    };
+
+    return tx ? work(tx) : this.prisma.$transaction(work);
   }
 
   /** Traducción de la decisión al estado del registro de asistencia. */

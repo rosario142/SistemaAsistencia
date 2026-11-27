@@ -8,6 +8,7 @@ import {
   Patch,
   Post,
   Query,
+  Req,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -16,7 +17,9 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
+import type { Request } from 'express';
 import { Page } from '../../../shared';
+import { auditContextFrom } from '../../audit/audit-context';
 import { AttendanceSummaryUseCase } from '../application/attendance-summary.use-case';
 import { BulkMarkUseCase } from '../application/bulk-mark.use-case';
 import { CorrectAttendanceUseCase } from '../application/correct-attendance.use-case';
@@ -104,10 +107,12 @@ export class AttendanceController {
     @Param('id') id: string,
     @Body() dto: CorrectAttendanceDto,
     @CurrentUser() user: AuthUser,
+    @Req() request: Request,
   ): Promise<AttendanceRecordResponse> {
     const record = await this.correctAttendanceUseCase.execute(
       { id, status: dto.status, reason: dto.reason },
       user,
+      auditContextFrom(request),
     );
     return toAttendanceRecordResponse(record);
   }

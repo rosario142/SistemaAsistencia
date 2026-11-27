@@ -18,8 +18,10 @@
 
 ### Pantallas del SPA
 
-- **General**: inicio, asistencia (sesiones y marcado), alertas/seguimiento, justificaciones y reportes.
+- **General**: inicio, asistencia (sesiones, marcado y consulta filtrada de registros), alertas/seguimiento, justificaciones (con descarga de adjuntos) y reportes.
+- **Públicas**: login y recuperación de contraseña (`/forgot-password`, `/reset-password`).
 - **Administración** (visible para `ADMIN`): gestión académica (carreras, períodos, cursos, secciones y horarios), matrícula (estudiantes e inscripciones), usuarios, políticas de asistencia y auditoría.
+- **Identidad visual**: emblema institucional, paleta azul/oro, tipografía académica y panel de acceso con información institucional.
 
 ## Estructura del repositorio
 
@@ -28,7 +30,7 @@ SICAE/
 ├── apps/
 │   ├── api/                  # NestJS 11 + Prisma 6 (módulos: identity, academic,
 │   │                         #   enrollment, attendance, justification, followup,
-│   │                         #   reporting, audit)
+│   │                         #   reporting, audit, health)
 │   └── web/                  # React 19 + Vite 7 (SPA)
 ├── e2e/                      # Pruebas end-to-end con Playwright
 ├── docs/
@@ -79,6 +81,7 @@ pnpm --filter @sicae/api db:seed
 pnpm dev
 #    → API NestJS en http://localhost:3000 (prefijo /api/v1)
 #    → SPA React en http://localhost:5173
+#    → Salud de la API: http://localhost:3000/api/v1/health
 ```
 
 **Credenciales del seed** (rol `ADMIN`):
@@ -95,18 +98,24 @@ Los scripts se ejecutan desde la raíz con `pnpm --filter <paquete> <script>` (o
 
 | Script | Ámbito | Descripción |
 |---|---|---|
-| `pnpm dev` | workspace | API (`watch`) + Web (`vite`) en paralelo |
+| `pnpm dev` | workspace | API (`watch`) + Web (`vite`) en paralelo (primera carga lenta) |
+| `pnpm start` | workspace | API compilada + SPA compilada en `:5173` (arranque rápido) |
+| `pnpm start:web` | Web | Solo el SPA compilado en `:5173` (requiere la API en `:3000`) |
 | `pnpm --filter @sicae/api build` | API | Compila NestJS a `apps/api/dist` |
 | `pnpm --filter @sicae/web build` | Web | Compila el SPA a `apps/web/dist` |
+| `pnpm db:local` | Windows | Arranca el PostgreSQL local persistente de SICAE |
 | `pnpm --filter @sicae/api prisma:generate` | API | Regenera el cliente Prisma |
 | `pnpm --filter @sicae/api db:migrate` | API | Aplica migraciones (`prisma migrate dev`) |
 | `pnpm --filter @sicae/api db:seed` | API | Carga datos iniciales |
-| `pnpm --filter @sicae/api db:studio` | API | Abre Prisma Studio (inspección de datos) |
 | `pnpm --filter @sicae/api test` | API | Tests unitarios (Jest) |
 | `pnpm --filter @sicae/api test:integration` | API | Pruebas de integración con PostgreSQL |
 | `pnpm --filter @sicae/api test:e2e` | API | Pruebas end-to-end de la API (Supertest) |
 | `pnpm --filter @sicae/api test:cov` | API | Unitarias + cobertura (mín. 70 %, RNF-05) |
 | `pnpm -C e2e test` | Web | Tests end-to-end del SPA (Playwright) |
+
+> Para **ver la app rápido**, usa `pnpm build && pnpm start` (API + SPA compiladas).
+> `pnpm dev` recompila TS/TSX bajo demanda: la primera carga puede tardar 10–20 s, pero las siguientes son rápidas.
+> La base local es PostgreSQL 16: `pnpm db:local` la arranca en `%LOCALAPPDATA%\SICAE` (detalles en `infrastructure/scripts/README.md`).
 
 ## Cómo correr los tests
 
@@ -143,6 +152,8 @@ docker compose --env-file .env -f infrastructure/docker/docker-compose.yml up -d
 
 - **Proxy inverso opcional con TLS** (perfil `tls`, puertos 80/443): configurar certificados con certbot y descomentar el bloque 443 de `infrastructure/nginx/default.conf`; ver comentarios en `infrastructure/docker/docker-compose.yml`.
 - **Backups de PostgreSQL**: `infrastructure/scripts/backup.sh` (horario, retención 7 días) y `restore.sh`; uso documentado en `infrastructure/scripts/README.md`.
+- `VITE_API_URL` (por defecto `/api/v1`) se hornea en el bundle del SPA; el contenedor `web` proxya `/api/` hacia el servicio `api`, así que no hace falta CORS cuando ambos comparten origen. Si se apunta a otro dominio, añádelo a `connect-src` en `infrastructure/nginx/nginx.conf`.
+- Los `healthcheck` de Compose usan `GET /api/v1/health` (público, sin rate limit) para esperar a la API antes de arrancar la web.
 - Las variables de entorno de producción se inyectan vía `.env` (nunca se versiona; `.env.example` es la plantilla).
 
 ## Documentación

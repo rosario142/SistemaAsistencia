@@ -1,5 +1,5 @@
 import type { AttendanceSource, AttendanceStatus, ClassSessionStatus, Prisma } from '@prisma/client';
-import type { Page } from '../../../../shared';
+import type { Page, TransactionClient } from '../../../../shared';
 
 /** Token de inyección del repositorio de asistencia. */
 export const ATTENDANCE_REPOSITORY = Symbol('ATTENDANCE_REPOSITORY');
@@ -97,12 +97,13 @@ export interface AttendanceRepository {
   upsertMark(data: CreateMarkData): Promise<AttendanceRecordWithContext>;
   /** Inserta o actualiza todos los registros en UNA sola transacción. */
   bulkMark(data: BulkMarkData): Promise<BulkMarkResult>;
-  findById(id: string): Promise<AttendanceRecordWithContext | null>;
+  findById(id: string, tx?: TransactionClient): Promise<AttendanceRecordWithContext | null>;
   correct(
     id: string,
     status: AttendanceStatus,
     reason: string,
     correctedAt: Date,
+    tx?: TransactionClient,
   ): Promise<AttendanceRecordWithContext>;
   list(filter: AttendanceListFilter): Promise<Page<AttendanceRecordWithContext>>;
   summary(filter: AttendanceSummaryFilter): Promise<AttendanceSummary>;

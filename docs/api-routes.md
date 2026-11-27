@@ -69,7 +69,7 @@
 | Método | Ruta | Body/Query | Respuesta |
 |---|---|---|---|
 | GET | `/justifications` | `page,pageSize,status?,studentId?` | `Page<JustificationResponse>` |
-| POST | `/justifications` | **multipart**: `attendanceRecordId, reason, attachments[]` | `JustificationResponse` |
+| POST | `/justifications` | **multipart**: `attendanceRecordId, reason, attachments[]` (máx. 3 PDF/JPG/PNG, 20 MB **en total**) | `JustificationResponse` |
 | GET | `/justifications/:id` | — | `JustificationResponse` |
 | PATCH | `/justifications/:id/review` | `{ decision: 'APPROVED'\|'REJECTED', comment? }` | `JustificationResponse` — aprueba ⇒ marca `AttendanceRecord.status=JUSTIFIED` |
 | GET | `/justifications/attachments/:id` | — | archivo en línea (`Content-Disposition: inline`) — `ADMIN`, `COORDINADOR_ACADEMICO` o estudiante dueño |
@@ -103,3 +103,11 @@
 | GET | `/audit` | `page,pageSize,entityType?,userId?` | `Page<AuditLog>` — `ADMIN` |
 
 `AuditLog = { id, userId?, action, entityType, entityId?, before?, after?, ipAddress?, userAgent?, createdAt }`
+
+## 9. Health (`health/presentation`)
+
+| Método | Ruta | Query | Respuesta | Notas |
+|---|---|---|---|---|
+| GET | `/health` | — | `{ status: "ok", database: "ok" }` | `PUBLICO`, sin rate limit (RNF-03) |
+
+Lo consumen los `healthcheck` de Docker Compose y el `HEALTHCHECK` de la imagen de la API.

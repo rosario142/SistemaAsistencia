@@ -2,7 +2,7 @@ import type { AuditRecord, AuditRepository } from '../../domain/ports/audit.repo
 import { AuditService } from '../audit.service';
 
 describe('AuditService', () => {
-  const repository = { record: jest.fn(), list: jest.fn() };
+  const repository = { record: jest.fn(), recordInTx: jest.fn(), list: jest.fn() };
   let service: AuditService;
 
   beforeEach(() => {
@@ -31,5 +31,26 @@ describe('AuditService', () => {
     repository.record.mockRejectedValue(new Error('DB no disponible'));
 
     await expect(service.record({ action: 'CREATED', entityType: 'User' })).resolves.toBeUndefined();
+  });
+
+  it('recordInTx delega en el repositorio dentro de la transacción', async () => {
+    const tx = { tag: 'transaction' };
+    const entry: AuditRecord = { action: 'CORRECTED_ATTENDANCE', entityType: 'AttendanceRecord' };
+    repository.recordInTx.mockResolvedValue(undefined);
+
+    await service.recordInTx(tx as never, entry);
+
+    expect(repository.recordInTx).toHaveBeenCalledWith(tx, entry);
+  });
+
+  it('recordInTx propaga errores para permitir el rollback', async () => {
+    repository.recordInTx.mockRejectedValue(new Error('DB no disponible'));
+
+    await expect(
+      service.recordInTx({ tag: 'transaction' } as never, {
+        action: 'REVIEWED_JUSTIFICATION',
+        entityType: 'JustificationRequest',
+      }),
+    ).rejects.toThrow('DB no disponible');
   });
 });

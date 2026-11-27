@@ -14,4 +14,10 @@ export { PaginationQueryDto } from './pagination/pagination.dto';
 export { Page } from './pagination/page';
 export { PrismaService } from './prisma/prisma.service';
 export { PrismaModule } from './prisma/prisma.module';
+export {
+  TRANSACTION_RUNNER,
+  type TransactionClient,
+  type TransactionRunner,
+} from './transaction/transaction';
+export { PrismaTransactionRunner } from './transaction/prisma-transaction-runner';
 export { SharedModule } from './shared.module';
